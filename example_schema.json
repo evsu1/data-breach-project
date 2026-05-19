@@ -1,0 +1,83 @@
+{
+  "schema_version": "breach_notice_v1",
+
+  "source": {
+    "state": "CA",
+    "state_record_id": null,
+    "record_url": null,
+    "pdf_url": null,
+    "pdf_filename": null,
+    "scraped_at": null
+  },
+
+  "entities": {
+    "organization_name": null,
+    "notifying_entity": null,
+    "breached_entity": null,
+    "third_party_vendor_involved": null,
+    "vendor_name": null
+  }, 
+
+  "dates": {
+    "breach_start_date": null,
+    "breach_end_date": null,
+    "discovery_date": null,
+    "notice_date": null,
+    "reported_date": null
+  },
+
+  "affected_individuals": {
+    "total": null,
+    "state": null,
+    "state_residents": null
+  },
+
+  "incident": {
+    "incident_type": null,
+    "attack_vector": null,
+    "ransomware_mentioned": null,
+    "business_interruption_mentioned": null
+  },
+
+  "data_types_exposed": {
+    "name": null,
+    "address": null,
+    "date_of_birth": null,
+    "social_security_number": null,
+    "drivers_license_or_state_id": null,
+    "financial_account": null,
+    "payment_card": null,
+    "medical_information": null,
+    "health_insurance_information": null,
+    "login_credentials": null,
+    "passport_number": null,
+    "tax_information": null,
+    "biometric_information": null,
+    "other": []
+  },
+
+  "remediation": {
+    "credit_monitoring_offered": null,
+    "credit_monitoring_months": null,
+    "identity_theft_protection_offered": null,
+    "law_enforcement_notified": null
+  },
+
+  "evidence": {
+    "organization_name": [],
+    "dates": [],
+    "affected_individuals": [],
+    "incident": [],
+    "data_types_exposed": [],
+    "remediation": []
+  },
+
+  "confidence": {
+    "overall": null,
+    "organization_name": null,
+    "dates": null,
+    "affected_individuals": null,
+    "incident": null,
+    "data_types_exposed": null
+  }
+}
