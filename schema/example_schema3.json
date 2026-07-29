@@ -1,0 +1,20 @@
+{
+    "schema_version": "v3",
+    "state": "California",
+   
+    "organization_name": "...",
+    "breach_date": "...",
+    "notice_date": "...",
+    "people_affected": 12345,
+    "information_exposed": ["name", "ssn", "medical information"],
+    "breach_type": "unauthorized access",
+    "vendor_involved": true,
+    "ransomware_mentioned": false,
+    "lawsuit_mentioned": false,
+    "raw_text_path": "...",
+
+    "source_url": "...",
+    "pdf_url": "...",
+    "extraction_confidence": "medium" 
+
+}

@@ -1,0 +1,6 @@
+cd /users/e/v/evsu1/local_LLMs/hawaii
+sbatch < parse_hi_pdfs.sh
+sbatch < run_gemma_ocr_to_md.sh
+sbatch < run_gemma_md.sh
+sbatch < run_qwen_ocr_to_md.sh
+sbatch < run_qwen_md.sh

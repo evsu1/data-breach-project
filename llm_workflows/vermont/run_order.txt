@@ -1,0 +1,17 @@
+cd /users/e/v/evsu1/local_LLMs/vermont
+
+# Smoke tests
+sbatch --export=ALL,VT_PARSE_LIMIT=5 < parse_vt_pdfs.sh
+sbatch --export=ALL,VT_QWEN_OCR_LIMIT=1,VT_QWEN_OCR_MAX_PAGES=3 < run_qwen_ocr_to_md.sh
+sbatch --export=ALL,VT_QWEN_LIMIT=2 < run_qwen_md.sh
+sbatch --export=ALL,VT_GEMMA_OCR_LIMIT=1,VT_GEMMA_OCR_MAX_PAGES=3 < run_gemma_ocr_to_md.sh
+sbatch --array=0-1 --export=ALL,VT_GEMMA_CHUNK_COUNT=2,VT_GEMMA_LIMIT=10,VT_GEMMA_OVERWRITE=1 < run_gemma_md.sh
+python3.12 merge_gemma_chunk_manifests.py
+
+# Full run
+sbatch < parse_vt_pdfs.sh
+sbatch < run_qwen_ocr_to_md.sh
+sbatch < run_qwen_md.sh
+sbatch < run_gemma_ocr_to_md.sh
+sbatch --array=0-11%4 --export=ALL,VT_GEMMA_CHUNK_COUNT=12,VT_GEMMA_OVERWRITE=1 < run_gemma_md.sh
+python3.12 merge_gemma_chunk_manifests.py

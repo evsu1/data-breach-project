@@ -1,0 +1,79 @@
+{
+  "schema_version": "v2",
+
+  "source": {
+    "state": null,
+    "source_name": null,
+    "source_url": null,
+    "record_url": null,
+    "notice_document_url": null,
+    "notice_document_type": null,
+    "scraped_at": null
+  },
+
+  "record_identifiers": {
+    "source_record_id": null,
+    "case_number": null,
+    "source_year": null
+  },
+
+  "organization": {
+    "name": null,
+    "notifying_entity": null,
+    "breached_entity": null
+  },
+
+  "dates": {
+    "breach_date_text": null,
+    "breach_start_date": null,
+    "breach_end_date": null,
+    "reported_date": null,
+    "notice_date": null,
+    "date_notified_to_state": null
+  },
+
+  "affected_counts": [
+    {
+      "count": null,
+      "count_text": null,
+      "scope": null,
+      "scope_state": null,
+      "source_field": null
+    }
+  ],
+
+  "incident": {
+    "breach_type_raw": null,
+    "breach_type_standardized": null,
+    "how_lost_or_exposed_raw": null,
+    "attack_vector_standardized": null
+  },
+
+  "information_compromised": {
+    "raw_text": null,
+    "standardized_types": []
+  },
+
+  "severity_flags": {
+    "ssn_exposed": null,
+    "financial_info_exposed": null,
+    "medical_info_exposed": null,
+    "health_insurance_exposed": null,
+    "login_credentials_exposed": null,
+    "drivers_license_or_state_id_exposed": null,
+    "payment_card_exposed": null,
+    "large_breach": null,
+    "state_residents_count_available": null,
+    "total_count_available": null,
+    "has_notice_document": null
+  },
+
+  "raw_fields": {},
+
+  "quality": {
+    "source_count_scope": null,
+    "source_limitations": [],
+    "normalization_notes": [],
+    "confidence": null
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "schema_version": "breach_notice_v1",
+  "schema_version": "v1",
 
   "source": {
     "state": "CA",

@@ -1,0 +1,518 @@
+{
+  "type": "object",
+  "description": "Canonical processed2 schema for extracting structured data from U.S. data breach notification letters.",
+  "properties": {
+    "entities": {
+      "type": "object",
+      "description": "Entity roles named in the notice.",
+      "properties": {
+        "organization_name": {
+          "type": ["string", "null"],
+          "description": "Main organization for the record, usually the breached entity. Do not use notice administrators, credit bureaus, outside counsel, call centers, or mail processors unless they are clearly the breached organization."
+        },
+        "notifying_entity": {
+          "type": ["string", "null"],
+          "description": "Entity sending or filing the notice. If the organization sends notice for itself, use the breached entity."
+        },
+        "breached_entity": {
+          "type": ["string", "null"],
+          "description": "Entity whose systems, files, network, account, email, vendor relationship, or data were breached or exposed."
+        },
+        "third_party_vendor_involved": {
+          "type": ["boolean", "null"],
+          "description": "True only when a vendor, service provider, contractor, external platform, outside company, or third party handled the affected system/data or caused the event. False when the reporting organization itself was breached and no vendor involvement is stated. Null if unclear."
+        },
+        "vendor_name": {
+          "type": ["string", "null"],
+          "description": "Name of the involved vendor/service provider/contractor if stated. Do not use IDX, Cyberscout, Experian, Equifax, TransUnion, outside counsel, mailing vendors, call centers, or forensic investigators unless the notice says that entity was the breached or affected vendor."
+        }
+      },
+      "required": [
+        "organization_name",
+        "notifying_entity",
+        "breached_entity",
+        "third_party_vendor_involved",
+        "vendor_name"
+      ],
+      "additionalProperties": false
+    },
+    "dates": {
+      "type": "object",
+      "description": "Dates directly supported by the notice or metadata.",
+      "properties": {
+        "breach_start_date": {
+          "type": ["string", "null"],
+          "description": "Earliest stated date of unauthorized access, exposure, intrusion, acquisition, theft, loss, disclosure, or incident. Use YYYY-MM-DD, YYYY-MM, or YYYY."
+        },
+        "breach_end_date": {
+          "type": ["string", "null"],
+          "description": "Latest stated date in a breach/access range. Null if only one incident date is stated. Do not use discovery date unless the notice says access continued until discovery."
+        },
+        "discovery_date": {
+          "type": ["string", "null"],
+          "description": "Date the organization discovered, identified, detected, or learned of the incident. Do not use file-review completion, restoration, law-enforcement notification, vendor notification, or credit-monitoring dates unless explicitly stated as the only discovery-like date."
+        },
+        "notice_date": {
+          "type": ["string", "null"],
+          "description": "Date of the notification letter. Do not use incident, discovery, or credit-monitoring dates."
+        },
+        "reported_date": {
+          "type": ["string", "null"],
+          "description": "Date reported to a state regulator only if explicitly stated in metadata or the document."
+        }
+      },
+      "required": [
+        "breach_start_date",
+        "breach_end_date",
+        "discovery_date",
+        "notice_date",
+        "reported_date"
+      ],
+      "additionalProperties": false
+    },
+    "affected_individuals": {
+      "type": "object",
+      "description": "Affected individual counts explicitly stated in the notice or metadata.",
+      "properties": {
+        "total": {
+          "type": ["integer", "null"],
+          "description": "Total affected people only if explicitly stated. Null if no total count is stated."
+        },
+        "state": {
+          "type": ["string", "null"],
+          "description": "Full state name tied to state_residents. This is not the filing jurisdiction, metadata state, recipient state, organization location, or return address. Must be null when state_residents is null."
+        },
+        "state_residents": {
+          "type": ["integer", "null"],
+          "description": "Number of affected residents of the named state only if explicitly stated. Null if not stated."
+        }
+      },
+      "required": ["total", "state", "state_residents"],
+      "additionalProperties": false
+    },
+    "incident": {
+      "type": "object",
+      "description": "Standardized incident classification.",
+      "properties": {
+        "incident_type": {
+          "type": ["string", "null"],
+          "enum": [
+            "unauthorized_access",
+            "ransomware",
+            "phishing",
+            "employee_error",
+            "lost_or_stolen_device",
+            "third_party_vendor",
+            "misdirected_email_or_mail",
+            "system_misconfiguration",
+            "accidental_disclosure",
+            "data_exposure",
+            "unknown",
+            "other",
+            null
+          ],
+          "description": "Most specific supported incident type. Apply precedence from prompt guidance."
+        },
+        "attack_vector": {
+          "type": ["string", "null"],
+          "enum": [
+            "network_intrusion",
+            "unauthorized_server_access",
+            "phishing_or_social_engineering",
+            "compromised_credentials",
+            "malware",
+            "ransomware_or_extortion",
+            "third_party_vendor_system",
+            "misdirected_email_or_mail",
+            "lost_or_stolen_device_or_files",
+            "employee_error",
+            "system_misconfiguration",
+            "paper_records",
+            "unknown",
+            "other",
+            null
+          ],
+          "description": "Most specific supported attack vector or cause. Apply precedence from prompt guidance."
+        },
+        "ransomware_mentioned": {
+          "type": ["boolean", "null"],
+          "description": "True if ransomware, ransom, extortion, encryption for payment, or a clear ransomware/extortion event is mentioned. False if the incident is described and ransomware/extortion is not mentioned. Null only when text is not readable enough to tell."
+        },
+        "business_interruption_mentioned": {
+          "type": ["boolean", "null"],
+          "description": "True only if operational disruption, outage, systems unavailable, operations affected, inability to access systems, or business interruption is mentioned. False if the incident is described and no such disruption is mentioned. Null only when text is not readable enough to tell."
+        }
+      },
+      "required": [
+        "incident_type",
+        "attack_vector",
+        "ransomware_mentioned",
+        "business_interruption_mentioned"
+      ],
+      "additionalProperties": false
+    },
+    "data_types_exposed": {
+      "type": "object",
+      "description": "Boolean flags for data types in the main involved-information section. Use null for missing, unreadable, placeholder-only, or vague information sections.",
+      "properties": {
+        "name": {
+          "type": ["boolean", "null"],
+          "description": "Name was explicitly listed or named personal information is clearly involved."
+        },
+        "address": {
+          "type": ["boolean", "null"],
+          "description": "Mailing, physical, home, or residential address was involved."
+        },
+        "date_of_birth": {
+          "type": ["boolean", "null"],
+          "description": "Date of birth was involved."
+        },
+        "social_security_number": {
+          "type": ["boolean", "null"],
+          "description": "Social Security number or SSN was involved."
+        },
+        "drivers_license_or_state_id": {
+          "type": ["boolean", "null"],
+          "description": "Driver's license, driver license, state ID, or state-indicated government ID was involved."
+        },
+        "financial_account": {
+          "type": ["boolean", "null"],
+          "description": "Bank account, routing number, financial account number, account number, or banking information was involved."
+        },
+        "payment_card": {
+          "type": ["boolean", "null"],
+          "description": "Credit card, debit card, payment card number, expiration, CVV, or payment card information was involved."
+        },
+        "medical_information": {
+          "type": ["boolean", "null"],
+          "description": "Treatment, diagnosis, clinical information, medical record number, provider, patient ID, or care information was involved."
+        },
+        "health_insurance_information": {
+          "type": ["boolean", "null"],
+          "description": "Policy number, subscriber number, health plan, insurance information, Medicaid ID, or Medicare ID was involved."
+        },
+        "login_credentials": {
+          "type": ["boolean", "null"],
+          "description": "Username with password, password, PIN, security question/answer, access credential, token, or account login data was involved."
+        },
+        "passport_number": {
+          "type": ["boolean", "null"],
+          "description": "Passport number was involved."
+        },
+        "tax_information": {
+          "type": ["boolean", "null"],
+          "description": "Tax information, taxpayer ID, W-2, 1099, or tax return information was involved."
+        },
+        "biometric_information": {
+          "type": ["boolean", "null"],
+          "description": "Biometric information was involved."
+        },
+        "other": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Concrete, explicitly stated data types that do not fit standard fields, such as phone number, email address, employee ID, student ID, or username without password. Exclude placeholders, generic labels, full sentences, and boilerplate phrases."
+        }
+      },
+      "required": [
+        "name",
+        "address",
+        "date_of_birth",
+        "social_security_number",
+        "drivers_license_or_state_id",
+        "financial_account",
+        "payment_card",
+        "medical_information",
+        "health_insurance_information",
+        "login_credentials",
+        "passport_number",
+        "tax_information",
+        "biometric_information",
+        "other"
+      ],
+      "additionalProperties": false
+    },
+    "information_compromised": {
+      "type": "object",
+      "description": "Evidence text and standardized data categories.",
+      "properties": {
+        "raw_text": {
+          "type": ["string", "null"],
+          "description": "Shortest contiguous excerpt from the main involved-information section listing the exposed or potentially exposed information. Do not quote credit monitoring, fraud-prevention, notice-administrator, or mailing boilerplate."
+        },
+        "standardized_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "name",
+              "address",
+              "date_of_birth",
+              "social_security_number",
+              "drivers_license_or_state_id",
+              "financial_account",
+              "payment_card",
+              "medical_information",
+              "health_insurance_information",
+              "login_credentials",
+              "passport_number",
+              "tax_information",
+              "biometric_information",
+              "other",
+              "unknown"
+            ]
+          },
+          "description": "Standardized categories whose corresponding data_types_exposed fields are true. Include other only when data_types_exposed.other has at least one concrete item. Use unknown only when personal information was involved but no type is identified; do not combine unknown with specific categories."
+        }
+      },
+      "required": ["raw_text", "standardized_types"],
+      "additionalProperties": false
+    },
+    "remediation_actions": {
+      "type": "object",
+      "description": "Evidence text and standardized categories for organization response/remediation actions.",
+      "properties": {
+        "raw_text": {
+          "type": ["string", "null"],
+          "description": "Shortest contiguous excerpt from the organization response section describing remediation, investigation, containment, notification, or consumer-protection actions. Do not quote generic consumer advice unless it describes an action the organization provided or paid for."
+        },
+        "standardized_actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "contained_incident",
+              "secured_network_or_systems",
+              "launched_investigation",
+              "hired_cybersecurity_professionals",
+              "reviewed_files_or_data",
+              "restored_systems",
+              "reset_or_rotated_credentials",
+              "enhanced_security_controls",
+              "ceased_use_of_affected_tool_or_vendor",
+              "notified_law_enforcement",
+              "notified_regulators",
+              "offered_credit_monitoring",
+              "provided_call_center",
+              "other",
+              "unknown"
+            ]
+          },
+          "description": "Standardized response/remediation action categories supported by remediation_actions.raw_text. Use unknown only when the notice says action was taken but does not identify the action; do not combine unknown with specific actions."
+        }
+      },
+      "required": ["raw_text", "standardized_actions"],
+      "additionalProperties": false
+    },
+    "remediation_flags": {
+      "type": "object",
+      "description": "Derived boolean checklist based on remediation_actions.standardized_actions.",
+      "properties": {
+        "contained_incident": {
+          "type": ["boolean", "null"],
+          "description": "The organization took steps to contain the incident or stop further unauthorized access. Derived from remediation_actions.standardized_actions containing contained_incident."
+        },
+        "secured_network_or_systems": {
+          "type": ["boolean", "null"],
+          "description": "The organization secured affected networks, systems, accounts, or environments. Derived from remediation_actions.standardized_actions containing secured_network_or_systems."
+        },
+        "launched_investigation": {
+          "type": ["boolean", "null"],
+          "description": "The organization launched or conducted an investigation into the incident. Derived from remediation_actions.standardized_actions containing launched_investigation."
+        },
+        "hired_cybersecurity_professionals": {
+          "type": ["boolean", "null"],
+          "description": "The organization engaged external cybersecurity, forensic, or incident response professionals. Derived from remediation_actions.standardized_actions containing hired_cybersecurity_professionals."
+        },
+        "reviewed_files_or_data": {
+          "type": ["boolean", "null"],
+          "description": "The organization reviewed files, records, or data to identify affected information or individuals. Derived from remediation_actions.standardized_actions containing reviewed_files_or_data."
+        },
+        "restored_systems": {
+          "type": ["boolean", "null"],
+          "description": "The organization restored affected systems, services, or operations. Derived from remediation_actions.standardized_actions containing restored_systems."
+        },
+        "reset_or_rotated_credentials": {
+          "type": ["boolean", "null"],
+          "description": "The organization reset passwords, rotated credentials, or disabled compromised access. Derived from remediation_actions.standardized_actions containing reset_or_rotated_credentials."
+        },
+        "enhanced_security_controls": {
+          "type": ["boolean", "null"],
+          "description": "The organization added, strengthened, or enhanced security controls after the incident. Derived from remediation_actions.standardized_actions containing enhanced_security_controls."
+        },
+        "ceased_use_of_affected_tool_or_vendor": {
+          "type": ["boolean", "null"],
+          "description": "The organization stopped using the affected tool, system, vendor, or service provider. Derived from remediation_actions.standardized_actions containing ceased_use_of_affected_tool_or_vendor."
+        },
+        "law_enforcement_notified": {
+          "type": ["boolean", "null"],
+          "description": "The organization notified law enforcement about the incident. Derived from remediation_actions.standardized_actions containing notified_law_enforcement."
+        },
+        "regulators_notified": {
+          "type": ["boolean", "null"],
+          "description": "The organization notified regulators or government agencies about the incident. Derived from remediation_actions.standardized_actions containing notified_regulators."
+        },
+        "credit_monitoring_offered": {
+          "type": ["boolean", "null"],
+          "description": "The organization offered credit monitoring, identity monitoring, or identity protection services. Derived from remediation_actions.standardized_actions containing offered_credit_monitoring."
+        },
+        "call_center_provided": {
+          "type": ["boolean", "null"],
+          "description": "The organization provided a call center, hotline, or assistance line for affected individuals. Derived from remediation_actions.standardized_actions containing provided_call_center."
+        },
+        "other_remediation_action": {
+          "type": ["boolean", "null"],
+          "description": "The organization described another concrete remediation or response action. Derived from remediation_actions.standardized_actions containing other."
+        },
+        "unknown_remediation_action": {
+          "type": ["boolean", "null"],
+          "description": "The notice indicates a remediation or response action occurred but does not identify the action. Derived from remediation_actions.standardized_actions containing unknown."
+        }
+      },
+      "required": [
+        "contained_incident",
+        "secured_network_or_systems",
+        "launched_investigation",
+        "hired_cybersecurity_professionals",
+        "reviewed_files_or_data",
+        "restored_systems",
+        "reset_or_rotated_credentials",
+        "enhanced_security_controls",
+        "ceased_use_of_affected_tool_or_vendor",
+        "law_enforcement_notified",
+        "regulators_notified",
+        "credit_monitoring_offered",
+        "call_center_provided",
+        "other_remediation_action",
+        "unknown_remediation_action"
+      ],
+      "additionalProperties": false
+    },
+    "severity_flags": {
+      "type": "object",
+      "description": "Derived flags based on data_types_exposed and affected_individuals.",
+      "properties": {
+        "sensitive_records_exposed": {
+          "type": ["boolean", "null"],
+          "description": "Derived sensitive-records flag using California Civil Code Section 1798.140(ae)'s sensitive personal information categories and related breach-notification personal-information categories in Section 1798.82. True if exposed data includes SPII such as Social Security number, driver's license/state ID, passport number, financial account or payment card access data, medical or health insurance information, login credentials, tax ID/tax records, biometric information, or other explicitly sensitive categories such as genetic data, precise geolocation, citizenship/immigration status, racial or ethnic origin, religious or philosophical beliefs, union membership, mail/email/text contents, sex life or sexual orientation, military ID, or another government identity number. False if the involved-information section is clear and none of those categories were exposed. Null if the exposed data types are missing, unreadable, placeholder-only, or too vague to classify."
+        },
+        "financial_info_exposed": {
+          "type": ["boolean", "null"],
+          "description": "True if financial_account or payment_card is true; false if both are false; null otherwise."
+        },
+        "large_breach": {
+          "type": ["boolean", "null"],
+          "description": "True if total or state_residents is 500 or higher; false if at least one affected count is stated and every stated count is below 500; null if no affected count is available."
+        },
+        "state_residents_count_available": {
+          "type": ["boolean", "null"],
+          "description": "True if state_residents is not null; otherwise false."
+        },
+        "total_count_available": {
+          "type": ["boolean", "null"],
+          "description": "True if total is not null; otherwise false."
+        },
+        "has_notice_document": {
+          "type": ["boolean", "null"],
+          "description": "True if supplied text is a readable notice; false if parsing failed or no notice text is present; null if unclear."
+        }
+      },
+      "required": [
+        "sensitive_records_exposed",
+        "financial_info_exposed",
+        "large_breach",
+        "state_residents_count_available",
+        "total_count_available",
+        "has_notice_document"
+      ],
+      "additionalProperties": false
+    },
+    "quality_control": {
+      "type": "object",
+      "description": "Reliability and manual-review metadata.",
+      "properties": {
+        "extraction_confidence": {
+          "type": ["string", "null"],
+          "enum": ["high", "medium", "low", null],
+          "description": "Overall confidence: high for clear readable notices, medium for partial ambiguity or missing important fields, low for unreadable/incomplete/conflicting notices, null only when confidence cannot be judged."
+        },
+        "review_priority": {
+          "type": ["string", "null"],
+          "enum": ["low", "medium", "high", null],
+          "description": "Manual review priority: high for low confidence or serious conflicts, medium for usable records with important uncertainty, low for clean straightforward notices, null only when priority cannot be judged."
+        },
+        "review_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "unreadable_or_incomplete_notice",
+              "low_ocr_quality",
+              "sample_notice_placeholders",
+              "unclear_breached_entity",
+              "unclear_notifying_entity",
+              "unclear_vendor_involvement",
+              "information_types_unclear",
+              "affected_count_missing",
+              "state_resident_count_missing",
+              "missing_notice_date",
+              "missing_breach_or_discovery_date",
+              "conflicting_incident_dates",
+              "ambiguous_incident_type",
+              "ambiguous_attack_vector",
+              "conflicting_information_types",
+              "metadata_document_conflict"
+            ]
+          },
+          "description": "Controlled reason codes for manual review. Use [] when review_priority is low and no reason applies."
+        },
+        "missing_important_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "entities.organization_name",
+              "entities.notifying_entity",
+              "entities.breached_entity",
+              "entities.vendor_name",
+              "dates.breach_start_date",
+              "dates.breach_end_date",
+              "dates.discovery_date",
+              "dates.notice_date",
+              "dates.reported_date",
+              "affected_individuals.total",
+              "affected_individuals.state",
+              "affected_individuals.state_residents",
+              "incident.incident_type",
+              "incident.attack_vector",
+              "information_compromised.raw_text",
+              "remediation_actions.raw_text"
+            ]
+          },
+          "description": "Important schema paths that are null or unclear and matter for downstream analysis. Use [] when none apply."
+        }
+      },
+      "required": [
+        "extraction_confidence",
+        "review_priority",
+        "review_reasons",
+        "missing_important_fields"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "entities",
+    "dates",
+    "affected_individuals",
+    "incident",
+    "data_types_exposed",
+    "information_compromised",
+    "remediation_actions",
+    "remediation_flags",
+    "severity_flags",
+    "quality_control"
+  ],
+  "additionalProperties": false
+}
