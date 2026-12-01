@@ -13,6 +13,46 @@ that uses local LLMs to process a large number of unformatted address strings.
 
 ---
 
+## Six-State Notice Pipeline
+
+Run these commands from the repository root on Longleaf after the scrape jobs
+finish. The pipeline accepts Washington, Idaho, Montana, Vermont, South Carolina,
+and Iowa. Set `LLM_CONDA_ENV_PATH` in `llm_workflows/config.sh` to your working
+model environment. It needs Python 3.12, PyMuPDF, Pillow, jsonschema, and the
+existing Transformers and vLLM dependencies. The Hugging Face cache and access
+settings in `config.sh` apply to these jobs.
+
+```bash
+sbatch --test-only sbatch/notice_pipeline_cpu.sl
+sbatch --test-only sbatch/notice_pipeline_gpu.sl
+python3 llm_workflows/submit_notice_pipeline.py --states all --models both --smoke-test
+python3 llm_workflows/submit_notice_pipeline.py --states all --models both
+```
+
+Run the last command after checking the smoke reports. Use `--dry-run` to see
+the submissions, `--states vermont,iowa` to select states, or `--models qwen` or
+`--models gemma` to select one model. Data defaults to
+`/users/e/v/evsu1/data`. Override it with `--data-root` on both initial and
+resume commands when using a different data location.
+
+The launcher prints a run ID and Slurm log paths. Each state's results and
+`summary.json` are under
+`data/processed2/<state>/notice_pipeline/<run_id>/`. The `gemma_json` and
+`qwen_json` folders contain extraction manifests and review queues.
+`document_extracted` is the model's notice-only result, `extracted` includes
+eligible table fallback, and `table_fallback` and `table_conflicts` document the
+table values and sources. Use `document_extracted` for independent comparison
+with the agency table.
+
+Use `--allow-partial` to process a frozen subset from an incomplete scrape.
+To continue after the queued jobs stop, use
+`python3 llm_workflows/submit_notice_pipeline.py --resume <run_id>`.
+Add `--retry-failed` to retry review-queue failures and `--gpu-hours` or
+`--gpu-passes` to change the next submission's runtime or number of passes.
+Each full run queues two 48-hour passes per selected model and state by default.
+
+---
+
 ## Overview
 
 Running LLMs locally on Longleaf is useful when:
